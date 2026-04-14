@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polymers - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdfa;
+            color: #134e4a;
+            /* Base font size set to 14pt */
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #99f6e4;
+        }
+
+        .btn-action {
+            background-color: #0d9488;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 12pt;
+        }
+
+        .btn-action:hover {
+            background-color: #0f766e;
+            transform: translateY(-2px);
+        }
+
+        .marker {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        .tick { color: #10b981; }
+        .cross { color: #ef4444; }
+
+        .input-inline {
+            border-bottom: 2px solid #5eead4;
+            background: transparent;
+            outline: none;
+            width: 140px;
+            text-align: center;
+            font-weight: 700;
+            color: #0f766e;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 2rem !important; color: #0f766e; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        .monomer-node { transition: all 0.5s ease; }
+        .polymer-chain { transition: all 1s ease; }
+
+        @keyframes link-up {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-link { animation: link-up 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-5xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="font-extrabold text-teal-900 mb-4 tracking-tighter uppercase">Polymers</h1>
+            <div class="flex flex-wrap justify-center gap-6 text-sm font-bold uppercase tracking-widest text-teal-600">
+                <span>Monomers</span> • <span>Natural & Synthetic</span> • <span>LDPE & HDPE</span> • <span>Vulcanisation</span>
+            </div>
+        </header>
+
+        <section class="card border-l-8 border-teal-500">
+            <h2 class="font-bold mb-4 underline decoration-teal-200 underline-offset-8">1. What is a Polymer?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="space-y-4">
+                    <p>Polymers are materials made up of many <b>repeating patterns</b> of small molecules strongly bonded together.</p>
+                    <ul class="space-y-2">
+                        <li><span class="font-bold text-teal-700">Mono:</span> means "One" (Monomer)</li>
+                        <li><span class="font-bold text-teal-700">Poly:</span> means "Many" (Polymer)</li>
+                    </ul>
+                    <div class="p-4 bg-teal-50 rounded-xl border border-teal-100">
+                        <p class="font-bold text-sm mb-2">Concept Check:</p>
+                        <p class="text-sm">The process of joining monomers together is called 
+                            <input type="text" id="q-proc" class="input-inline text-sm w-40" placeholder="..."> 
+                            <button onclick="checkText('q-proc', 'polymerisation')" class="ml-2 text-xs bg-teal-600 text-white px-2 py-1 rounded">Check</button>
+                            <span id="mark-q-proc"></span>
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-slate-900 p-8 rounded-3xl flex flex-col items-center">
+                    <h4 class="text-teal-400 text-xs uppercase mb-6">Monomer vs Polymer Visualiser</h4>
+                    <svg viewBox="0 0 200 100" class="w-full h-32">
+                        <g id="visual-mono">
+                            <circle cx="30" cy="30" r="8" fill="#5eead4" />
+                            <circle cx="60" cy="70" r="8" fill="#5eead4" />
+                            <circle cx="100" cy="20" r="8" fill="#5eead4" />
+                            <text x="10" y="15" fill="white" font-size="8">A: Monomers</text>
+                        </g>
+                        <g id="visual-poly" opacity="0.2">
+                            <path d="M140 50 H190" stroke="#fde047" stroke-width="4" stroke-dasharray="5" />
+                            <circle cx="140" cy="50" r="8" fill="#fde047" />
+                            <circle cx="165" cy="50" r="8" fill="#fde047" />
+                            <circle cx="190" cy="50" r="8" fill="#fde047" />
+                            <text x="140" y="85" fill="white" font-size="8">B: Polymer</text>
+                        </g>
+                    </svg>
+                    <button onclick="toggleVisual()" class="mt-4 text-[10px] uppercase font-bold text-white border border-white/30 px-4 py-1 rounded-full hover:bg-white/10">Simulate Joining</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-t-8 border-yellow-500 bg-teal-50/30">
+            <h2 class="font-bold mb-6 underline decoration-yellow-200 underline-offset-8">2. Forming Chains</h2>
+            <p class="mb-8">Below is an <b>Ethene</b> monomer. In the presence of heat and pressure, the double bond breaks and the molecules join up.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="bg-white p-6 rounded-3xl border border-teal-100 flex flex-col items-center shadow-inner">
+                    <h4 class="mb-4 text-teal-800">Polymerisation Lab</h4>
+                    <div class="h-40 w-full flex items-center justify-center overflow-hidden">
+                        <svg id="chain-svg" viewBox="0 0 400 100" class="w-full h-full">
+                            <g id="monomer-1">
+                                <circle cx="50" cy="50" r="15" fill="#0d9488" />
+                                <text x="50" y="55" text-anchor="middle" fill="white" font-weight="bold" font-size="10">C</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="flex gap-4 mt-6">
+                        <button onclick="addMonomer()" class="btn-action !bg-teal-600 text-xs px-6 py-2 uppercase">Add Monomer</button>
+                        <button onclick="resetChain()" class="text-xs font-bold text-teal-800 uppercase underline">Reset</button>
+                    </div>
+                    <p id="chain-count" class="mt-4 text-xs font-bold text-teal-600">Chain Length: 1 units</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-6 bg-teal-900 text-white rounded-3xl shadow-lg">
+                        <h4 class="text-teal-400 uppercase text-xs mb-3">Key Properties</h4>
+                        <ul class="text-sm space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="bg-teal-700 p-1 rounded">🛡️</span>
+                                <span><b>Chemically Unreactive:</b> Used for packaging food and drinks.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="bg-teal-700 p-1 rounded">⚡</span>
+                                <span><b>Electrical Insulator:</b> Used to coat electrical cables.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="bg-teal-700 p-1 rounded">💪</span>
+                                <span><b>Strong & Hard-wearing:</b> Used for car parts and construction.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-t-8 border-emerald-500">
+            <h2 class="font-bold mb-6 underline decoration-emerald-200 underline-offset-8">3. Natural vs Synthetic Polymers</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-200">
+                    <h4 class="text-emerald-800 uppercase mb-4 flex items-center gap-2"><span>🌿</span> Natural Polymers</h4>
+                    <p class="text-sm mb-4">These are found in nature. A key example is <b>Natural Rubber</b>, which is obtained from the sap of rubber trees.</p>
+                    <div class="flex justify-center mb-4">
+                        <svg viewBox="0 0 100 80" class="w-32 h-24">
+                            <path d="M40 80 L45 20 Q50 10 55 20 L60 80" fill="#4ade80" stroke="#166534" />
+                            <path d="M48 40 L52 45" stroke="#fff" stroke-width="2" />
+                            <rect x="52" y="45" width="8" height="10" fill="#fff" rx="2" />
+                        </svg>
+                    </div>
+                    <p class="text-xs italic text-emerald-700 text-center">Sap being collected from a tree</p>
+                </div>
+                <div class="p-6 bg-blue-50 rounded-2xl border border-blue-200">
+                    <h4 class="text-blue-800 uppercase mb-4 flex items-center gap-2"><span>🧪</span> Synthetic Polymers</h4>
+                    <p class="text-sm mb-4">These are <b>man-made</b> in factories, usually from crude oil. Examples include Plastics (Polyethene), Nylon, and PVC.</p>
+                    <div class="flex justify-center mb-4">
+                        <svg viewBox="0 0 100 80" class="w-32 h-24">
+                            <rect x="20" y="40" width="60" height="30" fill="#94a3b8" />
+                            <rect x="30" y="10" width="10" height="30" fill="#64748b" />
+                            <rect x="60" y="10" width="10" height="30" fill="#64748b" />
+                        </svg>
+                    </div>
+                    <p class="text-xs italic text-blue-700 text-center">Industrial factory production</p>
+                </div>
+            </div>
+            <div class="mt-8 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <h4 class="text-sm font-bold uppercase mb-4 text-center">Classification Task</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-white p-3 rounded-xl border">
+                        <span class="text-xs font-bold block mb-2">DNA</span>
+                        <select id="sel-dna" class="text-[10px] border rounded"><option value="">?</option><option value="nat">Natural</option><option value="syn">Synthetic</option></select>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border">
+                        <span class="text-xs font-bold block mb-2">Nylon</span>
+                        <select id="sel-nylon" class="text-[10px] border rounded"><option value="">?</option><option value="nat">Natural</option><option value="syn">Synthetic</option></select>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border">
+                        <span class="text-xs font-bold block mb-2">Proteins</span>
+                        <select id="sel-prot" class="text-[10px] border rounded"><option value="">?</option><option value="nat">Natural</option><option value="syn">Synthetic</option></select>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border">
+                        <span class="text-xs font-bold block mb-2">Polyester</span>
+                        <select id="sel-poly" class="text-[10px] border rounded"><option value="">?</option><option value="nat">Natural</option><option value="syn">Synthetic</option></select>
+                    </div>
+                </div>
+                <button onclick="checkClassification()" class="btn-action w-full mt-6 !py-2">Verify Sources</button>
+                <div id="class-fb" class="text-center font-bold text-sm mt-3 h-4"></div>
+            </div>
+        </section>
+
+        <section class="card border-t-8 border-orange-400">
+            <h2 class="font-bold mb-6 underline decoration-orange-200 underline-offset-8">4. Density & Structure</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="p-6 bg-orange-50 rounded-2xl border border-orange-100">
+                    <h4 class="text-orange-800 uppercase mb-4">Low Density (LDPE)</h4>
+                    <p class="text-sm mb-4">Formed under <b>high pressure</b>. The chains are branched and cannot pack tightly together.</p>
+                    <svg viewBox="0 0 200 80" class="w-full h-24">
+                        <path d="M20 20 H180 M50 20 V40 H80 M120 20 V50 H150" fill="none" stroke="#ea580c" stroke-width="3" opacity="0.6"/>
+                    </svg>
+                    <p class="text-xs font-bold text-orange-700">Example: Carrier Bags</p>
+                </div>
+                <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
+                    <h4 class="text-emerald-800 uppercase mb-4">High Density (HDPE)</h4>
+                    <p class="text-sm mb-4">Formed at <b>lower pressure</b>. Chains are straight and pack tightly, making them much stronger.</p>
+                    <svg viewBox="0 0 200 80" class="w-full h-24">
+                        <path d="M20 20 H180 M20 35 H180 M20 50 H180 M20 65 H180" fill="none" stroke="#059669" stroke-width="3" opacity="0.6"/>
+                    </svg>
+                    <p class="text-xs font-bold text-emerald-700">Example: Plastic Bottles / Buckets</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-t-8 border-slate-700 bg-slate-900 text-white">
+            <h2 class="text-teal-400 font-bold mb-6 uppercase tracking-wider">5. Modification of Polymers</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-teal-300 mb-2">A. Plasticisers</h4>
+                        <p class="text-sm">Added to PVC to allow chains to <b>slide</b> over each other. This makes the polymer flexible enough for clothes and floor tiles.</p>
+                    </div>
+                    <div class="p-6 bg-white/5 border border-white/10 rounded-2xl">
+                        <h4 class="text-teal-300 mb-2">B. Vulcanisation</h4>
+                        <p class="text-sm mb-4">Natural rubber is soft. We add <b>Sulphur</b> to form "cross-links" between chains, making it tough for car tyres.</p>
+                        <div class="flex justify-center">
+                            <svg id="vulcan-svg" viewBox="0 0 200 100" class="w-48">
+                                <path d="M20 30 H180 M20 70 H180" stroke="#94a3b8" stroke-width="4" />
+                                <g id="sulphur-links" opacity="0">
+                                    <line x1="60" y1="30" x2="60" y2="70" stroke="#fbbf24" stroke-width="4" />
+                                    <line x1="140" y1="30" x2="140" y2="70" stroke="#fbbf24" stroke-width="4" />
+                                    <circle cx="60" cy="50" r="5" fill="#fbbf24" />
+                                    <circle cx="140" cy="50" r="5" fill="#fbbf24" />
+                                </g>
+                            </svg>
+                        </div>
+                        <button onclick="vulcanise()" class="w-full mt-4 bg-yellow-500 text-slate-900 font-bold py-2 rounded-xl text-xs uppercase">Add Sulphur (Heat)</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700">
+                    <h4 class="text-teal-400 text-center mb-6 uppercase">Vulcanisation Task</h4>
+                    <div class="space-y-4 text-xs">
+                        <p>Fill in the missing concepts:</p>
+                        <div class="bg-slate-900 p-4 rounded-xl space-y-4 border border-teal-900/50">
+                            <p>Rubber is very 1. <input type="text" id="v-1" class="w-20 bg-transparent border-b border-teal-500 outline-none"> but we can make it harder by a process called 2. <input type="text" id="v-2" class="w-32 bg-transparent border-b border-teal-500 outline-none">. We add 3. <input type="text" id="v-3" class="w-24 bg-transparent border-b border-teal-500 outline-none"> which forms cross links.</p>
+                        </div>
+                        <button onclick="checkVulcanText()" class="btn-action w-full mt-4 !bg-teal-700">Verify Task</button>
+                        <div id="vulcan-fb" class="text-center font-bold text-teal-400 mt-2 h-4"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card bg-teal-950 text-white">
+            <h2 class="text-teal-300 font-extrabold mb-10 text-center uppercase tracking-tighter">Summary Plenary (14 Points)</h2>
+            <div class="max-w-4xl mx-auto space-y-4 text-sm leading-relaxed bg-white/5 p-8 rounded-3xl border border-white/10">
+                <p>
+                    Polymers are materials made up of 1. <input type="text" id="p-1" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> molecules strongly 2. <input type="text" id="p-2" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> together. 
+                    A single unit of a polymer is a 3. <input type="text" id="p-3" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">. 
+                    The process of forming a polymer is 4. <input type="text" id="p-4" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">. 
+                    Polymers can be natural or 5. <input type="text" id="p-5" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">.
+                    An example of a natural polymer is 6. <input type="text" id="p-6" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">.
+                    Polyethene is a polymer made up of many 7. <input type="text" id="p-7" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> molecules.
+                    There are two types of polyethene: Low density and 8. <input type="text" id="p-8" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> density. 
+                    LDPE is formed under high 9. <input type="text" id="p-9" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> and temperature, which causes it to have 10. <input type="text" id="p-10" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> links. 
+                    An example of LDPE is a 11. <input type="text" id="p-11" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">.
+                    PVC can be made soft by adding 12. <input type="text" id="p-12" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">. 
+                    This allows polymer chains to 13. <input type="text" id="p-13" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?"> over each other, making it soft and 14. <input type="text" id="p-14" class="input-inline !w-24 !text-teal-300 !border-teal-700" placeholder="?">.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-2 justify-center opacity-60">
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Synthetic</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Rubber</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Monomer</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Carrier bag</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Pressure</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Plasticisers</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Repeating</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Polymerisation</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Bonded</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Ethene</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">High</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Cross</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Slide</span>
+                    <span class="text-[10px] bg-teal-900 px-2 py-1 rounded">Flexible</span>
+                </div>
+            </div>
+            <div class="text-center">
+                <button onclick="checkPlenary()" class="btn-action bg-white !text-teal-950 mt-8 px-16 py-4 text-xl font-extrabold uppercase tracking-widest hover:bg-teal-50">Submit Evaluation</button>
+                <div id="plenary-result" class="mt-6 text-2xl font-bold text-teal-400 h-10"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function toggleVisual() {
+            const mono = document.getElementById('visual-mono');
+            const poly = document.getElementById('visual-poly');
+            mono.style.transition = "all 1s";
+            mono.style.opacity = "0.2";
+            poly.style.opacity = "1";
+        }
+
+        function checkText(id, correct) {
+            const val = document.getElementById(id).value.toLowerCase().trim();
+            const mark = document.getElementById('mark-' + id);
+            if(val.includes(correct)) {
+                mark.innerHTML = '<span class="tick">✓</span>';
+            } else {
+                mark.innerHTML = '<span class="cross">✗</span>';
+            }
+        }
+
+        function checkClassification() {
+            const q1 = document.getElementById('sel-dna').value === 'nat';
+            const q2 = document.getElementById('sel-nylon').value === 'syn';
+            const q3 = document.getElementById('sel-prot').value === 'nat';
+            const q4 = document.getElementById('sel-poly').value === 'syn';
+            const fb = document.getElementById('class-fb');
+
+            if(q1 && q2 && q3 && q4) {
+                fb.innerText = "✓ Correct! DNA and Proteins are natural, whereas Nylon and Polyester are synthetic.";
+                fb.style.color = "#059669";
+            } else {
+                fb.innerText = "✗ Not quite. Check the sources again.";
+                fb.style.color = "#dc2626";
+            }
+        }
+
+        let units = 1;
+        function addMonomer() {
+            if(units >= 8) return;
+            units++;
+            const svg = document.getElementById('chain-svg');
+            const xPos = 50 + (units - 1) * 40;
+            
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", xPos - 40);
+            line.setAttribute("y1", 50);
+            line.setAttribute("x2", xPos);
+            line.setAttribute("y2", 50);
+            line.setAttribute("stroke", "#fcd34d");
+            line.setAttribute("stroke-width", "4");
+            line.classList.add("animate-link");
+            svg.appendChild(line);
+
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", xPos);
+            circle.setAttribute("cy", 50);
+            circle.setAttribute("r", 15);
+            circle.setAttribute("fill", "#0d9488");
+            
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", xPos);
+            text.setAttribute("y", 55);
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("fill", "white");
+            text.setAttribute("font-weight", "bold");
+            text.setAttribute("font-size", "10");
+            text.textContent = "C";
+
+            g.appendChild(circle);
+            g.appendChild(text);
+            g.classList.add("animate-link");
+            svg.appendChild(g);
+
+            document.getElementById('chain-count').innerText = `Chain Length: ${units} units`;
+        }
+
+        function resetChain() {
+            units = 1;
+            const svg = document.getElementById('chain-svg');
+            svg.innerHTML = `
+                <g id="monomer-1">
+                    <circle cx="50" cy="50" r="15" fill="#0d9488" />
+                    <text x="50" y="55" text-anchor="middle" fill="white" font-weight="bold" font-size="10">C</text>
+                </g>
+            `;
+            document.getElementById('chain-count').innerText = `Chain Length: 1 units`;
+        }
+
+        function vulcanise() {
+            const links = document.getElementById('sulphur-links');
+            links.style.opacity = "1";
+        }
+
+        function checkVulcanText() {
+            const v1 = document.getElementById('v-1').value.toLowerCase();
+            const v2 = document.getElementById('v-2').value.toLowerCase();
+            const v3 = document.getElementById('v-3').value.toLowerCase();
+            const fb = document.getElementById('vulcan-fb');
+
+            if(v1.includes('soft') && v2.includes('vulcan') && v3.includes('sulphur')) {
+                fb.innerText = "✓ Concept correct! Cross-links make rubber tough.";
+                fb.style.color = "#2dd4bf";
+            } else {
+                fb.innerText = "✗ Try again. Hint: Process starts with 'V' and element is yellow.";
+                fb.style.color = "#f87171";
+            }
+        }
+
+        function checkPlenary() {
+            const answers = [
+                'repeating', 'bonded', 'monomer', 'polymerisation', 
+                'synthetic', 'rubber', 'ethene', 'high', 'pressure', 'cross', 'carrier bag', 'plasticisers', 'slide', 'flexible'
+            ];
+            let score = 0;
+            for(let i=1; i<=14; i++) {
+                const userVal = document.getElementById('p-' + i).value.toLowerCase().trim();
+                if(userVal.includes(answers[i-1])) score++;
+            }
+            document.getElementById('plenary-result').innerText = `Your Score: ${score}/14`;
+        }
+    </script>
+</body>
+</html>
